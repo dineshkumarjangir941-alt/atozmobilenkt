@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A to Z Mobile NKT - Master QR, Instagram & 4+1 Loyalty App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Noto Sans Devanagari -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #fffbeb 100%);
+            min-height: 100vh;
+        }
+
+        .brand-gradient {
+            background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 50%, #5b21b6 100%);
+        }
+
+        .insta-gradient {
+            background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+        }
+
+        .gold-card-bg {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
+        }
+
+        .mode-btn {
+            transition: all 0.25s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+        }
+
+        @keyframes stampPop {
+            0% { transform: scale(0.5) rotate(-12deg); opacity: 0; }
+            70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .stamp-filled {
+            animation: stampPop 0.35s ease-out forwards;
+        }
+
+        /* HTML5 QR Reader Styling */
+        #qrReader video {
+            border-radius: 1rem !important;
+            width: 100% !important;
+            object-fit: cover;
+        }
+
+        /* Clean Print Styles for Master QR Poster */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printablePoster, #printablePoster * {
+                visibility: visible;
+            }
+            #printablePoster {
+                position: fixed;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 92%;
+                max-width: 480px;
+                box-shadow: none !important;
+                border: 4px solid #312e81 !important;
+                border-radius: 28px !important;
+                padding: 32px !important;
+                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-14">
+
+    <!-- Top Brand Header -->
+    <header class="brand-gradient text-white shadow-xl no-print">
+        <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-center sm:text-left">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center justify-center sm:justify-start gap-2.5">
+                    <span class="gold-gradient text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-md text-lg">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </span>
+                    A to Z Mobile NKT
+                </h1>
+                <p class="text-xs sm:text-sm text-indigo-100 mt-1">
+                    1st Floor, Ganpati Mansion, Opp. Kamla Modi Dharamshala, Near Govt. Hospital, Neem Ka Thana
+                </p>
+            </div>
+            <a href="tel:7073535488" class="gold-gradient text-white font-bold px-5 py-2.5 rounded-full shadow-lg hover:opacity-95 active:scale-95 transition flex items-center gap-2 text-sm whitespace-nowrap">
+                <i class="fa-solid fa-phone-volume"></i> 7073535488
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 mt-6">
+
+        <!-- Clean Top Mode Toggle Switch -->
+        <div class="bg-white p-2 rounded-2xl shadow-md border border-indigo-100 grid grid-cols-2 gap-2 mb-7 no-print">
+            <button onclick="switchMode('customer')" id="modeBtn-customer" class="mode-btn active font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm sm:text-base">
+                <i class="fa-solid fa-gift text-amber-300"></i>
+                <span>Customer View <span class="hidden sm:inline">(All-in-One)</span></span>
+            </button>
+            <button onclick="switchMode('masterqr')" id="modeBtn-masterqr" class="mode-btn text-slate-600 hover:bg-indigo-50 font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm sm:text-base">
+                <i class="fa-solid fa-lock text-indigo-600"></i>
+                <span>Admin / Master QR</span>
+            </button>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- MODE 1: CUSTOMER VIEW (ALL-IN-ONE)                                -->
+        <!-- ================================================================ -->
+        <section id="mode-customer" class="space-y-6 no-print">
+
+            <!-- Dynamic Editable Offer Banner -->
+            <div id="dynamicOfferBanner" class="gold-card-bg rounded-3xl p-6 sm:p-7 border-2 border-amber-400 shadow-xl text-center relative overflow-hidden">
+                <div class="absolute -top-6 -right-6 w-24 h-24 bg-amber-300/30 rounded-full blur-xl"></div>
+                <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-amber-300/30 rounded-full blur-xl"></div>
+                <div class="relative z-10 max-w-2xl mx-auto">
+                    <span id="offerBannerBadge" class="inline-flex items-center gap-1.5 bg-amber-600 text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2 shadow-sm">
+                        🎉 Limited Time Offer
+                    </span>
+                    <h2 id="offerBannerTitle" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 leading-tight">
+                        4+1 HD+ Tempered Glass FREE!
+                    </h2>
+                    <p id="offerBannerTerms" class="text-sm sm:text-base font-bold text-amber-900 mt-2">
+                        4 बार HD+ टेम्पर्ड लगवाने पर 1 टेम्पर्ड बिल्कुल फ्री!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Instagram Channel Card -->
+            <div class="insta-gradient rounded-3xl p-6 sm:p-8 text-white shadow-xl text-center relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-36 h-36 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-white/10 rounded-full blur-2xl"></div>
+
+                <div class="relative z-10 max-w-lg mx-auto">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-4xl mb-3 shadow-lg border border-white/30">
+                        <i class="fa-brands fa-instagram"></i>
+                    </div>
+                    <span class="inline-block bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                        Official Instagram Channel
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">A to Z Mobile NKT</h2>
+                    <p class="text-sm text-white/90 mt-1 mb-5">
+                        लेटेस्ट मोबाइल डील्स, नए ऑफर्स और गिवअवे के लिए हमारे Instagram चैनल को फॉलो करें!
+                    </p>
+                    <a id="custInstaFollowBtn" href="https://www.instagram.com/atozmobilenkt7073/" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2.5 bg-white text-pink-600 font-extrabold px-7 py-3.5 rounded-2xl shadow-lg hover:bg-pink-50 active:scale-95 transition text-sm sm:text-base">
+                        <i class="fa-brands fa-instagram text-xl"></i>
+                        <span>Follow <span id="custInstaHandle">@atozmobilenkt7073</span> on Instagram</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4+1 HD+ Tempered Glass Loyalty Card Section -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-xl border border-indigo-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-1">
+                            🛡️ 4 टेम्पर्ड पर 1 फ्री
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950">
+                            4+1 HD+ Tempered Glass Loyalty Card
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            अपना मोबाइल नंबर डालें और स्टैम्प चेक/ऐड करें। 4 स्टैम्प पूरे होते ही 1 HD+ टेम्पर्ड <strong class="text-amber-600">बिल्कुल FREE!</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mobile Number & Name Form -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-2">
+                    <div class="sm:col-span-5">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Mobile Number (10 Digits) *</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-500">
+                                <i class="fa-solid fa-phone"></i>
+                            </span>
+                            <input
+                                type="tel"
+                                id="loyaltyPhoneInput"
+                                maxlength="10"
+                                placeholder="उदा: 9876543210"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 focus:outline-none font-bold text-slate-800 transition"
+                            >
+                        </div>
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Customer Name (Optional)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-500">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input
+                                type="text"
+                                id="loyaltyNameInput"
+                                placeholder="ग्राहक का नाम..."
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 focus:outline-none font-semibold text-slate-800 transition"
+                            >
+                        </div>
+                    </div>
+                    <div class="sm:col-span-3 flex items-end">
+                        <button
+                            onclick="loadOrCreateCustomer()"
+                            class="w-full brand-gradient text-white font-bold py-3 px-4 rounded-xl shadow-md hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2"
+                        >
+                            <i class="fa-solid fa-id-card"></i> View / Add
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Visual 5-Slot Stamp Card -->
+                <div id="activeLoyaltyCard" class="hidden mt-6 bg-slate-50/70 rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-2 gold-gradient"></div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-indigo-100">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 id="cardCustName" class="text-xl sm:text-2xl font-extrabold text-indigo-950">Customer</h3>
+                                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">VIP Member</span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                                <span><i class="fa-solid fa-phone text-indigo-500"></i> <span id="cardCustPhone">0000000000</span></span>
+                                <span><i class="fa-regular fa-calendar text-amber-600"></i> Last Visit: <strong id="cardLastVisit">-</strong></span>
+                            </p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 text-center sm:text-right">
+                            <p class="text-[11px] font-bold text-amber-800 uppercase tracking-wider">Free Rewards Claimed</p>
+                            <p class="text-2xl font-extrabold text-amber-600" id="cardFreeClaimed">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Golden FREE Banner (Visible at 4/4 stamps) -->
+                    <div id="freeReadyBanner" class="hidden mt-5 gold-card-bg border-2 border-amber-400 rounded-2xl p-4 text-center shadow-inner">
+                        <p class="text-lg sm:text-xl font-extrabold text-amber-900">
+                            🎉 1 HD+ Tempered Glass FREE! 🎉
+                        </p>
+                        <p class="text-xs sm:text-sm font-semibold text-amber-800 mt-1">
+                            बधाई हो! आपके 4 स्टैम्प पूरे हो चुके हैं। 'Claim &amp; Reset' दबाकर अपना FREE टेम्पर्ड प्राप्त करें!
+                        </p>
+                    </div>
+
+                    <!-- 5-Slot Stamp Tracker (4 Paid + 1 FREE) -->
+                    <div class="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4" id="stampSlotsContainer"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+                        <button
+                            id="addStampBtn"
+                            onclick="addTemperedStamp()"
+                            class="flex-1 sm:flex-none brand-gradient text-white font-extrabold py-3.5 px-8 rounded-2xl shadow-lg hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2 text-base"
+                        >
+                            <i class="fa-solid fa-stamp text-amber-300"></i> +1 Stamp
+                        </button>
+                        <button
+                            id="claimFreeBtn"
+                            onclick="claimFreeTempered()"
+                            class="hidden flex-1 sm:flex-none gold-gradient text-white font-extrabold py-3.5 px-8 rounded-2xl shadow-lg hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2 text-base animate-pulse"
+                        >
+                            <i class="fa-solid fa-gift"></i> Claim &amp; Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Searchable Saved Customers Table -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border border-indigo-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="text-lg font-extrabold text-indigo-950 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-indigo-600"></i> Saved Customers
+                        <span id="customerCountBadge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                    </h3>
+                    <div class="relative w-full sm:w-64">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input
+                            type="text"
+                            id="customerSearchInput"
+                            oninput="renderCustomersTable()"
+                            placeholder="नाम या मोबाइल नंबर खोजें..."
+                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border-2 border-indigo-100 focus:border-indigo-500 focus:outline-none transition"
+                        >
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-indigo-50 text-indigo-900 border-b border-indigo-100">
+                                <th class="py-3 px-3 font-bold rounded-tl-xl">Name</th>
+                                <th class="py-3 px-3 font-bold">Mobile Number</th>
+                                <th class="py-3 px-3 font-bold text-center">Stamps</th>
+                                <th class="py-3 px-3 font-bold text-center">Free Claimed</th>
+                                <th class="py-3 px-3 font-bold text-right rounded-tr-xl">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- MODE 2: ADMIN / MASTER QR & SCANNER (PIN PROTECTED)               -->
+        <!-- ================================================================ -->
+        <section id="mode-masterqr" class="hidden space-y-6">
+
+            <!-- PIN Lock Screen -->
+            <div id="adminPinLock" class="bg-white rounded-3xl p-8 shadow-xl border border-indigo-100 max-w-md mx-auto text-center no-print">
+                <div class="w-16 h-16 mx-auto rounded-2xl brand-gradient text-white flex items-center justify-center text-2xl shadow-md mb-4">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-indigo-950">Admin / Shopkeeper Mode</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">
+                    ऑफर एडिट करने और Master QR निकालने के लिए पिन डालें।<br>
+                    <span class="text-indigo-600 font-bold">(Default PIN: 1234)</span>
+                </p>
+                <input
+                    type="password"
+                    id="adminPinInput"
+                    maxlength="6"
+                    inputmode="numeric"
+                    placeholder="Enter PIN (1234)"
+                    onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                    class="w-full text-center tracking-widest text-xl font-extrabold px-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 focus:outline-none mb-3 transition"
+                >
+                <button
+                    onclick="verifyAdminPin()"
+                    class="w-full brand-gradient text-white font-bold py-3 px-6 rounded-xl shadow-md hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2"
+                >
+                    <i class="fa-solid fa-unlock"></i> Unlock Admin Panel
+                </button>
+            </div>
+
+            <!-- Unlocked Admin Content -->
+            <div id="adminPanelContent" class="hidden space-y-6">
+
+                <!-- Admin Top Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 no-print">
+                    <span class="text-sm font-extrabold text-indigo-950 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i> Admin Panel Unlocked
+                    </span>
+                    <button onclick="lockAdminPanel()" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 font-bold text-xs px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Lock Admin
+                    </button>
+                </div>
+
+                <!-- Live Offer Editor Card -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-amber-200 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h2 class="text-lg sm:text-xl font-extrabold text-indigo-950 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-amber-600"></i> Live Offer Editor
+                        </h2>
+                        <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+                            QR बदले बिना ऑफर बदलें!
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Offer Badge Text</label>
+                            <input
+                                type="text"
+                                id="editOfferBadge"
+                                placeholder="🎉 Limited Time Offer"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-amber-500 focus:outline-none text-sm font-semibold text-slate-700 transition"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Instagram Username</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">@</span>
+                                <input
+                                    type="text"
+                                    id="instaUsernameInput"
+                                    value="atozmobilenkt7073"
+                                    placeholder="atozmobilenkt7073"
+                                    class="w-full pl-9 pr-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-amber-500 focus:outline-none text-sm font-semibold text-slate-700 transition"
+                                >
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Active Offer Title</label>
+                            <input
+                                type="text"
+                                id="editOfferTitle"
+                                placeholder="4+1 HD+ Tempered Glass FREE!"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-amber-500 focus:outline-none text-sm font-bold text-slate-800 transition"
+                            >
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Offer Subtitle / Terms (Hindi या English)</label>
+                            <input
+                                type="text"
+                                id="editOfferTerms"
+                                placeholder="4 बार HD+ टेम्पर्ड लगवाने पर 1 टेम्पर्ड बिल्कुल फ्री!"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-amber-500 focus:outline-none text-sm font-semibold text-slate-700 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap justify-end gap-3">
+                        <button
+                            onclick="resetDefaultOffer()"
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-5 rounded-xl transition text-sm"
+                        >
+                            Reset Default
+                        </button>
+                        <button
+                            onclick="saveOfferChanges()"
+                            class="gold-gradient text-white font-extrabold py-2.5 px-6 rounded-xl shadow-md hover:opacity-95 active:scale-95 transition flex items-center gap-2 text-sm"
+                        >
+                            <i class="fa-solid fa-floppy-disk"></i> Save Offer Changes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings Card (Hidden on Print) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border border-indigo-100 no-print">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-indigo-950 flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-link text-indigo-600"></i> Master QR Website Link Settings
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-9">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Live Website URL (जहाँ आपने यह फाइल होस्ट की है, उदा: Netlify Drop लिंक)</label>
+                            <input
+                                type="url"
+                                id="websiteUrlInput"
+                                placeholder="https://atozmobilenkt.netlify.app"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-indigo-100 focus:border-indigo-500 focus:outline-none text-sm font-semibold text-slate-700 transition"
+                            >
+                        </div>
+                        <div class="md:col-span-3 flex items-start md:items-end">
+                            <button
+                                onclick="updateMasterQR()"
+                                class="w-full brand-gradient text-white font-bold py-3 px-4 rounded-xl shadow-md hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2 text-sm"
+                            >
+                                <i class="fa-solid fa-rotate"></i> Update QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Column Layout: Printable Poster + Built-in Camera Scanner -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+                    <!-- Printable Counter Poster -->
+                    <div id="printablePoster" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-indigo-900/15 text-center relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-3 brand-gradient"></div>
+
+                        <div class="mt-2">
+                            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                                <i class="fa-solid fa-qrcode"></i> Master QR Code
+                            </span>
+                            <h3 class="text-3xl font-extrabold text-indigo-950">A to Z Mobile NKT</h3>
+                            <p class="text-xs text-slate-600 font-medium mt-1">
+                                1st Floor, Ganpati Mansion, Opp. Kamla Modi Dharamshala,<br>Near Govt. Hospital, Neem Ka Thana, Rajasthan
+                            </p>
+                        </div>
+
+                        <!-- Live QR Code Image -->
+                        <div class="my-6 inline-block p-4 bg-white rounded-2xl shadow-inner border-2 border-dashed border-indigo-300">
+                            <img
+                                id="masterQrImage"
+                                src=""
+                                alt="A to Z Mobile NKT Master QR Code"
+                                class="w-56 h-56 mx-auto rounded-lg object-contain"
+                                crossorigin="anonymous"
+                            >
+                        </div>
+
+                        <!-- Poster Headline -->
+                        <div class="gold-card-bg rounded-2xl p-4 border-2 border-amber-300 mb-5">
+                            <p class="text-sm sm:text-base font-extrabold text-indigo-950 leading-snug">
+                                Scan to Follow &amp; Get Offers!
+                            </p>
+                            <p id="posterOfferSummary" class="text-xs font-bold text-amber-800 mt-1">
+                                4+1 HD+ Tempered Glass FREE!
+                            </p>
+                            <p class="text-xs font-bold text-slate-700 mt-1.5 flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-instagram text-pink-600 text-sm"></i>
+                                <span id="posterInstaHandle">@atozmobilenkt7073</span>
+                            </p>
+                            <p class="text-sm font-extrabold text-indigo-900 mt-2">
+                                <i class="fa-solid fa-phone text-emerald-600"></i> 7073535488
+                            </p>
+                        </div>
+
+                        <!-- Print & Download Buttons (Hidden on Print) -->
+                        <div class="flex flex-wrap justify-center gap-3 no-print">
+                            <button
+                                onclick="window.print()"
+                                class="brand-gradient text-white font-bold px-5 py-3 rounded-xl shadow hover:opacity-95 active:scale-95 transition flex items-center gap-2 text-sm"
+                            >
+                                <i class="fa-solid fa-print"></i> Print Poster
+                            </button>
+                            <button
+                                onclick="downloadMasterQR()"
+                                class="gold-gradient text-white font-bold px-5 py-3 rounded-xl shadow hover:opacity-95 active:scale-95 transition flex items-center gap-2 text-sm"
+                            >
+                                <i class="fa-solid fa-download"></i> Download QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Built-in Camera QR Scanner -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-100 no-print">
+                        <div class="text-center mb-5">
+                            <span class="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                                <i class="fa-solid fa-camera"></i> Live Camera Scanner
+                            </span>
+                            <h3 class="text-2xl font-extrabold text-indigo-950">Built-in QR Scanner</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                अपने फ़ोन के कैमरे से किसी भी QR कोड को सीधे यहीं स्कैन करें और लिंक ओपन करें।
+                            </p>
+                        </div>
+
+                        <!-- Permission / Status Notice -->
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-xs text-indigo-900 font-medium mb-4 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5 text-sm"></i>
+                            <span>स्कैन शुरू करने के लिए नीचे <strong>Start Camera Scanner</strong> पर क्लिक करें और ब्राउज़र में <strong>Camera Permission (Allow)</strong> दें।</span>
+                        </div>
+
+                        <!-- Scanner Viewport -->
+                        <div id="qrReader" class="w-full min-h-[240px] bg-slate-900/5 rounded-2xl border-2 border-dashed border-indigo-200 flex items-center justify-center overflow-hidden p-2">
+                            <div class="text-center text-slate-400 p-6" id="scannerPlaceholder">
+                                <i class="fa-solid fa-camera-rotate text-4xl mb-2"></i>
+                                <p class="text-xs font-semibold">कैमरा बंद है</p>
+                            </div>
+                        </div>
+
+                        <!-- Start / Stop Buttons -->
+                        <div class="mt-4 flex justify-center gap-3">
+                            <button
+                                id="startScanBtn"
+                                onclick="startQrScanner()"
+                                class="brand-gradient text-white font-bold px-6 py-3 rounded-xl shadow hover:opacity-95 active:scale-95 transition flex items-center gap-2 text-sm"
+                            >
+                                <i class="fa-solid fa-play"></i> Start Camera Scanner
+                            </button>
+                            <button
+                                id="stopScanBtn"
+                                onclick="stopQrScanner()"
+                                class="hidden bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl shadow active:scale-95 transition flex items-center gap-2 text-sm"
+                            >
+                                <i class="fa-solid fa-stop"></i> Stop Camera
+                            </button>
+                        </div>
+
+                        <!-- Scanned Result Box -->
+                        <div id="scanResultBox" class="hidden mt-5 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center">
+                            <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider mb-1">
+                                <i class="fa-solid fa-circle-check"></i> QR Code Scanned!
+                            </p>
+                            <p id="scanResultText" class="text-sm font-bold text-slate-800 break-all mb-3"></p>
+                            <a
+                                id="scanOpenLinkBtn"
+                                href="#"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="hidden inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition"
+                            >
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-indigo-950 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        // --- TOAST HELPER ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toastMsg');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#4f46e5', '#7c3aed', '#f59e0b', '#fbbf24', '#10b981']
+                });
+            }
+        }
+
+        // --- TOP MODE SWITCHER ---
+        function switchMode(mode) {
+            const custSection = document.getElementById('mode-customer');
+            const qrSection = document.getElementById('mode-masterqr');
+            const custBtn = document.getElementById('modeBtn-customer');
+            const qrBtn = document.getElementById('modeBtn-masterqr');
+
+            if (mode === 'customer') {
+                custSection.classList.remove('hidden');
+                qrSection.classList.add('hidden');
+                custBtn.classList.add('active');
+                custBtn.classList.remove('text-slate-600', 'hover:bg-indigo-50');
+                qrBtn.classList.remove('active');
+                qrBtn.classList.add('text-slate-600', 'hover:bg-indigo-50');
+                stopQrScanner(); // Stop camera when leaving scanner view
+            } else {
+                qrSection.classList.remove('hidden');
+                custSection.classList.add('hidden');
+                qrBtn.classList.add('active');
+                qrBtn.classList.remove('text-slate-600', 'hover:bg-indigo-50');
+                custBtn.classList.remove('active');
+                custBtn.classList.add('text-slate-600', 'hover:bg-indigo-50');
+            }
+        }
+
+        // ============================================================
+        // 0. ADMIN PIN LOCK & DYNAMIC OFFER SETTINGS (localStorage)
+        // ============================================================
+        const OFFER_STORAGE_KEY = 'atoz_mobile_nkt_offer_settings_v1';
+        const ADMIN_PIN = '1234';
+        const DEFAULT_OFFER = {
+            badge: '🎉 Limited Time Offer',
+            title: '4+1 HD+ Tempered Glass FREE!',
+            terms: '4 बार HD+ टेम्पर्ड लगवाने पर 1 टेम्पर्ड बिल्कुल फ्री!',
+            instaUsername: 'atozmobilenkt7073'
+        };
+
+        function getOfferSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(OFFER_STORAGE_KEY));
+                return { ...DEFAULT_OFFER, ...(saved || {}) };
+            } catch (e) {
+                return { ...DEFAULT_OFFER };
+            }
+        }
+
+        function applyOfferSettings() {
+            const s = getOfferSettings();
+            const cleanInsta = (s.instaUsername || 'atozmobilenkt7073')
+                .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                .replace(/^@/, '')
+                .replace(/\/$/, '') || 'atozmobilenkt7073';
+            const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
+
+            // Update Customer View Offer Banner
+            document.getElementById('offerBannerBadge').textContent = s.badge || DEFAULT_OFFER.badge;
+            document.getElementById('offerBannerTitle').textContent = s.title || DEFAULT_OFFER.title;
+            document.getElementById('offerBannerTerms').textContent = s.terms || DEFAULT_OFFER.terms;
+
+            // Update Poster summary
+            document.getElementById('posterOfferSummary').textContent = s.title || DEFAULT_OFFER.title;
+
+            // Update Instagram links & handles
+            document.getElementById('custInstaHandle').textContent = `@${cleanInsta}`;
+            document.getElementById('custInstaFollowBtn').href = instaUrl;
+            document.getElementById('posterInstaHandle').textContent = `@${cleanInsta}`;
+
+            // Populate Admin editor inputs
+            document.getElementById('editOfferBadge').value = s.badge;
+            document.getElementById('editOfferTitle').value = s.title;
+            document.getElementById('editOfferTerms').value = s.terms;
+            document.getElementById('instaUsernameInput').value = cleanInsta;
+        }
+
+        function saveOfferChanges() {
+            const updated = {
+                badge: document.getElementById('editOfferBadge').value.trim() || DEFAULT_OFFER.badge,
+                title: document.getElementById('editOfferTitle').value.trim() || DEFAULT_OFFER.title,
+                terms: document.getElementById('editOfferTerms').value.trim() || DEFAULT_OFFER.terms,
+                instaUsername: getCleanUsername()
+            };
+            localStorage.setItem(OFFER_STORAGE_KEY, JSON.stringify(updated));
+            applyOfferSettings();
+            updateMasterQR(true);
+            showToast('ऑफर और Instagram ID सेव हो गए! Customer View अपडेट हो गया।');
+        }
+
+        function resetDefaultOffer() {
+            localStorage.setItem(OFFER_STORAGE_KEY, JSON.stringify(DEFAULT_OFFER));
+            applyOfferSettings();
+            updateMasterQR(true);
+            showToast('डिफ़ॉल्ट 4+1 ऑफर वापस सेट हो गया।');
+        }
+
+        function verifyAdminPin() {
+            const entered = document.getElementById('adminPinInput').value.trim();
+            if (entered === ADMIN_PIN) {
+                document.getElementById('adminPinLock').classList.add('hidden');
+                document.getElementById('adminPanelContent').classList.remove('hidden');
+                document.getElementById('adminPinInput').value = '';
+                showToast('Admin Panel अनलॉक हो गया!');
+            } else {
+                showToast('गलत PIN! कृपया 1234 डालें।');
+            }
+        }
+
+        function lockAdminPanel() {
+            stopQrScanner();
+            document.getElementById('adminPanelContent').classList.add('hidden');
+            document.getElementById('adminPinLock').classList.remove('hidden');
+            showToast('Admin Panel लॉक कर दिया गया।');
+        }
+
+        // ============================================================
+        // 1. 4+1 HD+ TEMPERED GLASS LOYALTY CARD (localStorage)
+        // ============================================================
+        const STORAGE_KEY = 'atoz_mobile_nkt_loyalty_v1';
+        let activePhone = null;
+
+        function getCustomers() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveCustomers(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function getTodayFormatted() {
+            return new Date().toLocaleDateString('hi-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function loadOrCreateCustomer() {
+            const phone = document.getElementById('loyaltyPhoneInput').value.trim();
+            const nameInput = document.getElementById('loyaltyNameInput').value.trim();
+
+            if (!/^\d{10}$/.test(phone)) {
+                showToast('कृपया सही 10 अंकों का मोबाइल नंबर डालें!');
+                return;
+            }
+
+            const customers = getCustomers();
+            if (!customers[phone]) {
+                customers[phone] = {
+                    phone: phone,
+                    name: nameInput || `Customer (${phone.slice(-4)})`,
+                    stamps: 0,
+                    freeClaimed: 0,
+                    lastVisit: getTodayFormatted()
+                };
+                saveCustomers(customers);
+                showToast('नया Loyalty Card बन गया!');
+            } else {
+                if (nameInput) {
+                    customers[phone].name = nameInput;
+                    saveCustomers(customers);
+                }
+                showToast('Customer Card लोड हो गया!');
+            }
+
+            activePhone = phone;
+            renderActiveCard();
+            renderCustomersTable();
+        }
+
+        function selectCustomer(phone) {
+            const customers = getCustomers();
+            if (!customers[phone]) return;
+            activePhone = phone;
+            document.getElementById('loyaltyPhoneInput').value = phone;
+            document.getElementById('loyaltyNameInput').value = customers[phone].name;
+            renderActiveCard();
+            document.getElementById('activeLoyaltyCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteCustomer(phone) {
+            const customers = getCustomers();
+            if (!customers[phone]) return;
+            delete customers[phone];
+            saveCustomers(customers);
+            if (activePhone === phone) {
+                activePhone = null;
+                document.getElementById('activeLoyaltyCard').classList.add('hidden');
+            }
+            renderCustomersTable();
+            showToast('Customer रिकॉर्ड हटा दिया गया।');
+        }
+
+        function addTemperedStamp() {
+            if (!activePhone) return;
+            const customers = getCustomers();
+            const cust = customers[activePhone];
+            if (!cust) return;
+
+            if (cust.stamps >= 4) {
+                showToast('4 स्टैम्प पूरे हैं! पहले Claim & Reset दबाएं।');
+                return;
+            }
+
+            cust.stamps += 1;
+            cust.lastVisit = getTodayFormatted();
+            saveCustomers(customers);
+
+            if (cust.stamps === 4) {
+                triggerConfetti();
+                showToast('🎉 बधाई हो! 1 HD+ Tempered Glass FREE!');
+            } else {
+                showToast(`Stamp ${cust.stamps}/4 सफलतापूर्वक जुड़ गया!`);
+            }
+
+            renderActiveCard();
+            renderCustomersTable();
+        }
+
+        function claimFreeTempered() {
+            if (!activePhone) return;
+            const customers = getCustomers();
+            const cust = customers[activePhone];
+            if (!cust || cust.stamps < 4) return;
+
+            cust.stamps = 0;
+            cust.freeClaimed += 1;
+            cust.lastVisit = getTodayFormatted();
+            saveCustomers(customers);
+
+            triggerConfetti();
+            showToast('FREE Tempered Glass Claim हो गया! कार्ड रीसेट किया गया।');
+            renderActiveCard();
+            renderCustomersTable();
+        }
+
+        function renderActiveCard() {
+            const cardEl = document.getElementById('activeLoyaltyCard');
+            const customers = getCustomers();
+            const cust = activePhone ? customers[activePhone] : null;
+
+            if (!cust) {
+                cardEl.classList.add('hidden');
+                return;
+            }
+
+            cardEl.classList.remove('hidden');
+            document.getElementById('cardCustName').textContent = cust.name;
+            document.getElementById('cardCustPhone').textContent = cust.phone;
+            document.getElementById('cardLastVisit').textContent = cust.lastVisit || '-';
+            document.getElementById('cardFreeClaimed').textContent = cust.freeClaimed || 0;
+
+            const slotsContainer = document.getElementById('stampSlotsContainer');
+            slotsContainer.innerHTML = '';
+
+            // 4 Paid HD+ Stamp Slots
+            for (let i = 1; i <= 4; i++) {
+                const isFilled = i <= cust.stamps;
+                const slot = document.createElement('div');
+                slot.className = isFilled
+                    ? 'rounded-2xl p-4 text-center border-2 border-indigo-600 bg-indigo-50 shadow-md stamp-filled flex flex-col items-center justify-center min-h-[115px]'
+                    : 'rounded-2xl p-4 text-center border-2 border-dashed border-slate-300 bg-white flex flex-col items-center justify-center min-h-[115px]';
+
+                slot.innerHTML = isFilled
+                    ? `<div class="w-11 h-11 rounded-full brand-gradient text-white flex items-center justify-center text-lg shadow mb-2">
+                            <i class="fa-solid fa-check"></i>
+                       </div>
+                       <span class="text-xs font-extrabold text-indigo-900">Stamp ${i}</span>
+                       <span class="text-[11px] font-semibold text-emerald-700">Paid HD+</span>`
+                    : `<div class="w-11 h-11 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-base font-extrabold mb-2">${i}</div>
+                       <span class="text-xs font-bold text-slate-500">Stamp ${i}</span>
+                       <span class="text-[11px] text-slate-400">HD+ Glass</span>`;
+                slotsContainer.appendChild(slot);
+            }
+
+            // 5th Golden FREE Slot
+            const isFreeReady = cust.stamps >= 4;
+            const freeSlot = document.createElement('div');
+            freeSlot.className = isFreeReady
+                ? 'col-span-2 sm:col-span-1 rounded-2xl p-4 text-center border-2 border-amber-500 gold-gradient text-white shadow-xl flex flex-col items-center justify-center min-h-[115px] stamp-filled'
+                : 'col-span-2 sm:col-span-1 rounded-2xl p-4 text-center border-2 border-dashed border-amber-400 gold-card-bg flex flex-col items-center justify-center min-h-[115px]';
+
+            freeSlot.innerHTML = isFreeReady
+                ? `<div class="text-3xl mb-1"><i class="fa-solid fa-gift"></i></div>
+                   <span class="text-xs font-extrabold uppercase tracking-wide">5th Slot</span>
+                   <span class="text-sm font-extrabold leading-tight">FREE HD+</span>`
+                : `<div class="w-11 h-11 rounded-full bg-amber-200 text-amber-700 flex items-center justify-center text-lg mb-1.5">
+                        <i class="fa-solid fa-gift"></i>
+                   </div>
+                   <span class="text-xs font-extrabold text-amber-900 uppercase">FREE HD+</span>
+                   <span class="text-[11px] font-bold text-amber-800">TEMPERED</span>`;
+            slotsContainer.appendChild(freeSlot);
+
+            // Toggle banner and action buttons
+            const freeBanner = document.getElementById('freeReadyBanner');
+            const addBtn = document.getElementById('addStampBtn');
+            const claimBtn = document.getElementById('claimFreeBtn');
+
+            if (isFreeReady) {
+                freeBanner.classList.remove('hidden');
+                addBtn.classList.add('hidden');
+                claimBtn.classList.remove('hidden');
+            } else {
+                freeBanner.classList.add('hidden');
+                addBtn.classList.remove('hidden');
+                claimBtn.classList.add('hidden');
+            }
+        }
+
+        function renderCustomersTable() {
+            const tbody = document.getElementById('customersTableBody');
+            const badge = document.getElementById('customerCountBadge');
+            const query = (document.getElementById('customerSearchInput')?.value || '').trim().toLowerCase();
+            const customers = getCustomers();
+            const allList = Object.values(customers);
+            badge.textContent = allList.length;
+
+            const filtered = allList
+                .filter(c => c.phone.includes(query) || c.name.toLowerCase().includes(query))
+                .sort((a, b) => b.stamps - a.stamps);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-slate-400 font-semibold text-sm">
+                            ${allList.length === 0 ? 'अभी कोई कस्टमर सेव नहीं है। ऊपर मोबाइल नंबर डालकर नया कार्ड बनाएं!' : 'खोज से मिलता-जुलता कोई कस्टमर नहीं मिला।'}
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => `
+                <tr class="hover:bg-indigo-50/60 transition ${c.phone === activePhone ? 'bg-indigo-50' : ''}">
+                    <td class="py-3 px-3 font-bold text-slate-800">${c.name}</td>
+                    <td class="py-3 px-3 font-semibold text-slate-600">${c.phone}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold ${c.stamps >= 4 ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">
+                            ${c.stamps}/4 ${c.stamps >= 4 ? '🎁' : ''}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-center font-extrabold text-amber-600">${c.freeClaimed || 0}</td>
+                    <td class="py-3 px-3 text-right whitespace-nowrap space-x-1.5">
+                        <button onclick="selectCustomer('${c.phone}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                            Open
+                        </button>
+                        <button onclick="deleteCustomer('${c.phone}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition" title="Delete">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ============================================================
+        // 2. MASTER QR CODE GENERATOR & DOWNLOAD
+        // ============================================================
+        function getCleanUsername() {
+            const raw = document.getElementById('instaUsernameInput').value.trim();
+            return raw.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                      .replace(/^@/, '')
+                      .replace(/\/$/, '') || 'atozmobilenkt7073';
+        }
+
+        function updateMasterQR(silent = false) {
+            const urlInput = document.getElementById('websiteUrlInput');
+            const targetUrl = urlInput.value.trim() || window.location.href;
+            const username = getCleanUsername();
+            const instaUrl = `https://www.instagram.com/${username}/`;
+
+            urlInput.value = targetUrl;
+            document.getElementById('instaUsernameInput').value = username;
+
+            // Update QR Image via api.qrserver.com
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(targetUrl)}`;
+            document.getElementById('masterQrImage').src = qrApiUrl;
+
+            // Sync Instagram username across both Customer View & Poster
+            document.getElementById('posterInstaHandle').textContent = `@${username}`;
+            document.getElementById('custInstaHandle').textContent = `@${username}`;
+            document.getElementById('custInstaFollowBtn').href = instaUrl;
+
+            if (!silent) {
+                showToast('Master QR कोड अपडेट हो गया!');
+            }
+        }
+
+        async function downloadMasterQR() {
+            const qrImg = document.getElementById('masterQrImage');
+            if (!qrImg.src) return;
+            try {
+                const response = await fetch(qrImg.src);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = 'AtoZ_Mobile_NKT_Master_QR.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(blobUrl);
+                showToast('QR कोड डाउनलोड हो गया!');
+            } catch (err) {
+                // Fallback: open QR image in a new tab
+                window.open(qrImg.src, '_blank');
+                showToast('QR इमेज नए टैब में खुल गई है, वहां से सेव करें।');
+            }
+        }
+
+        // ============================================================
+        // 3. BUILT-IN CAMERA QR SCANNER (html5-qrcode)
+        // ============================================================
+        let html5QrCode = null;
+        let isScanning = false;
+
+        function startQrScanner() {
+            if (isScanning) return;
+            if (typeof Html5Qrcode === 'undefined') {
+                showToast('QR Scanner लाइब्रेरी लोड नहीं हुई। इंटरनेट चेक करें।');
+                return;
+            }
+
+            const placeholder = document.getElementById('scannerPlaceholder');
+            const startBtn = document.getElementById('startScanBtn');
+            const stopBtn = document.getElementById('stopScanBtn');
+            const resultBox = document.getElementById('scanResultBox');
+
+            placeholder.classList.add('hidden');
+            resultBox.classList.add('hidden');
+
+            html5QrCode = new Html5Qrcode("qrReader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    showScannedResult(decodedText);
+                    stopQrScanner();
+                },
+                () => {
+                    // Ignore continuous frame scan errors
+                }
+            ).then(() => {
+                isScanning = true;
+                startBtn.classList.add('hidden');
+                stopBtn.classList.remove('hidden');
+            }).catch(() => {
+                placeholder.classList.remove('hidden');
+                showToast('कैमरा एक्सेस नहीं मिला। कृपया ब्राउज़र Permission जांचें।');
+            });
+        }
+
+        function stopQrScanner() {
+            const startBtn = document.getElementById('startScanBtn');
+            const stopBtn = document.getElementById('stopScanBtn');
+            const placeholder = document.getElementById('scannerPlaceholder');
+
+            if (html5QrCode && isScanning) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    isScanning = false;
+                    startBtn.classList.remove('hidden');
+                    stopBtn.classList.add('hidden');
+                    placeholder.classList.remove('hidden');
+                }).catch(() => {
+                    isScanning = false;
+                    startBtn.classList.remove('hidden');
+                    stopBtn.classList.add('hidden');
+                });
+            }
+        }
+
+        function showScannedResult(text) {
+            const resultBox = document.getElementById('scanResultBox');
+            const resultText = document.getElementById('scanResultText');
+            const openBtn = document.getElementById('scanOpenLinkBtn');
+
+            resultText.textContent = text;
+            resultBox.classList.remove('hidden');
+
+            if (/^https?:\/\//i.test(text)) {
+                openBtn.href = text;
+                openBtn.classList.remove('hidden');
+            } else {
+                openBtn.classList.add('hidden');
+            }
+
+            triggerConfetti();
+            showToast('QR कोड सफलतापूर्वक स्कैन हो गया!');
+        }
+
+        // --- INITIALIZE ON LOAD ---
+        window.onload = function() {
+            document.getElementById('websiteUrlInput').value = window.location.href;
+            applyOfferSettings();
+            updateMasterQR(true);
+            renderCustomersTable();
+        };
+    </script>
+</body>
+</html>
